@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guía de Centros Penitenciarios (ene. 2026)</title>
+<style>
+:root{--bg:#f6f8f4;--sf:#fff;--tx:#1d2a1d;--mu:#5b6b5b;--bd:#d5ddd0;--ac:#2a7a2a;--hd:#e4efd9;--A:#2a7a2a;--B:#1f5fb0;--C:#e0662f;--rd:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a14;--sf:#1d251d;--tx:#e6ede2;--mu:#9fb09f;--bd:#33403a;--ac:#6cc36c;--hd:#26331f;--A:#4aa04a;--B:#5a9be0;--C:#ef8a58;--rd:#ff8a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a14;--sf:#1d251d;--tx:#e6ede2;--mu:#9fb09f;--bd:#33403a;--ac:#6cc36c;--hd:#26331f;--A:#4aa04a;--B:#5a9be0;--C:#ef8a58;--rd:#ff8a7a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,Segoe UI,Arial,sans-serif;padding:12px}
+h1{font-size:20px;margin:0 0 2px;color:var(--ac)}.sub{color:var(--mu);font-size:12px;margin-bottom:10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+input,select,button{font:inherit;padding:6px 9px;border:1px solid var(--bd);border-radius:7px;background:var(--sf);color:var(--tx)}
+button{cursor:pointer}button.on,button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+#q{flex:1;min-width:200px}label{display:flex;gap:4px;align-items:center;color:var(--mu)}
+.w{overflow:auto;max-width:100%;border:1px solid var(--bd);border-radius:8px;max-height:72vh;background:var(--sf)}
+table{border-collapse:collapse;width:100%;min-width:1500px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:var(--hd);cursor:pointer;white-space:nowrap;z-index:1}
+td.n{font-weight:600;min-width:170px}td.d{min-width:200px}td.cap,td.cer{min-width:150px}
+tr:hover td{background:var(--hd)}.cat{display:inline-block;width:22px;text-align:center;border-radius:50%;color:#fff;padding:1px 0}
+.cA{background:var(--A)}.cB{background:var(--B)}.cC{background:var(--C)}
+.s{font-size:11px;color:var(--ac);display:block}.t{font-weight:700}
+.no{color:var(--rd)}.mu{color:var(--mu)}
+td[contenteditable]{outline:1px dashed var(--bd);background:var(--bg)}
+#csv{display:none;width:100%;height:140px;margin-top:8px}
+.tab{display:none}.tab.on{display:block}
+.ph{min-width:0;max-width:640px}
+</style></head><body>
+<h1>Guía de Centros Penitenciarios</h1>
+<div class="sub">Fuente: CSIF Prisiones Informa (actualizado enero 2026) · <span id="cnt"></span></div>
+<div class="bar"><button id="b1" class="on">Centros</button><button id="b2">Teléfonos CSIF</button></div>
+<div class="bar">
+<input id="q" type="search" placeholder="Buscar centro, provincia, dirección, teléfono…">
+<select id="fc"><option value="">Categoría</option><option>A</option><option>B</option><option>C</option></select>
+<select id="fa"><option value="">Comunidad</option></select>
+<select id="ft"><option value="">Transporte</option><option value="1">Con transporte</option><option value="0">Sin transporte</option></select>
+<select id="fp"><option value="">Pabellones</option><option value="1">Con pabellones</option><option value="car">Requiere desplazamiento</option><option value="0">Sin pabellones</option></select>
+</div>
+<section id="s1" class="tab on">
+<div class="bar"><button id="be">✏️ Modo edición</button><button id="ba">＋ Añadir centro</button><button id="bc">Copiar CSV</button><button id="br">Restaurar datos</button>
+<span class="mu">🚌 transporte · 🏠 pabellón · 🚗 pabellón en otra localidad · V1/V2: M mañana, T tarde, N noche, L libre (interpretación)</span></div>
+<div class="w"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
+<textarea id="csv" readonly></textarea>
+</section>
+<section id="s2" class="tab"><div class="w ph"><table style="min-width:0"><thead><tr><th>Comunidad</th><th>Provincia</th><th>Teléfono CSIF</th></tr></thead><tbody id="tp"></tbody></table></div></section>
+<script>
+const S=["MT-MT-N/L-L-L-L-L","MT-MT/L-L-L-L","T-MT-MN/L-L-L-L-L","MT-L-MT-N/L-L-L-L","MT-N/L-L-L","T-MN/L-L-L",""];
+const RAW=`
+#Andalucía|Almería
+Almería|A|Ctra. Cuevas de los Úbedas km 2,5, El Acebuche, 04131|Almería:16:16,1|Retamar:4:3,6|1|1|478|0|1|950207011|1986
+#Andalucía|Cádiz
+Puerto I|A|Ctra. Jerez-Rota km 6,4, 11500 El Puerto de Santa María|Cádiz:34:38,6|El Puerto de Santa María:12:10,5|1|1|458|0|1|956549211|1981
+Puerto II|A|Ctra. Jerez-Rota km 6,4, 11500 El Puerto de Santa María|=|1|1|317|0|1|956549200|1983
+Puerto III|A|Ctra. Jerez-Rota km 6,4, 11500 El Puerto de Santa María|=|1|1|1008|0|1|956476800|2007
+Algeciras|A|Ctra. del Cobre km 4,5, 11207|Cádiz:95:110|Algeciras:9:3,4|1|1|936|0|1|956582620|2000
+CIS Manuel Montesinos Molina|C|Ctra. del Cobre km 4,5, 11207|=|1|1|150|4|1|956639569|2009
+#Andalucía|Córdoba
+Córdoba|A|Autovía Madrid-Cádiz km 391, 14014|Córdoba:19:14,2|Alcolea:17:8,5|1|0|1008|0|1|957225071|2000
+#Andalucía|Granada
+Albolote|A|Ctra. Comarcal 220 km 6, 18220 Albolote|Granada:30:26,8|Albolote:20:17,2|1|0|1008|0|1|956549211|1997
+CIS Matilde Cantos Fernández|C|Ribera del Beiro, 18012|Granada (Catedral):11:2,5|Granada (Renfe):6:1,4|0|0|150|5|1|958173100|2009
+#Andalucía|Huelva
+Huelva|A|Ctra. de la Ribera s/n, 21007|Huelva:16:13,4|San Juan del Puerto:11:10,9|1|0|1008|0|1|959211600|1996
+CIS David Beltrán Catalá|C|C/ Aruba 2, 21007|Huelva (Catedral):9:3,8|Huelva (Renfe):11:9,2|0|0|150|5|1|959491424|2008
+#Andalucía|Jaén
+Jaén|B|Ctra. Bailén-Motril km 28, 23071|Jaén:13:9,8|Las Infantas:6:6,1|1|0|385|0|1|953214500|1991
+#Andalucía|Málaga
+Málaga I|A|Finca La Moraga, 29170 Alhaurín de la Torre|Málaga:22:19,9|Alhaurín de la Torre:8:4,0|1|0|752|0|1|952249800|1991
+Málaga II|A|Ctra. A-7202 km 6, 29300 Archidona|Málaga:40:50,7|Archidona:8:6,2|1|0|1008|0|1|951575000|2017
+CIS Evaristo Martín Nieto|C|C/ Castelao s/n, Pol. Guadalhorce, 29004|Málaga (Catedral):17:9,7|Málaga (Renfe):5:3,3|0|0|200|5|1|952172839|2009
+#Andalucía|Sevilla
+Sevilla I|A|Ctra. Torreblanca-Mairena del Alcor km 3, 41007|Sevilla:17:15,5|Alcalá de Guadaíra:12:10,6|1|0|778|0|1|955611111|1988
+CIS Luis Jiménez de Asúa|C|Paraje de la Trinidad, 41017|=|1|0|200|5|1|955620815|2008
+Hospital Psiquiátrico Penitenciario (Sevilla)|B|Ctra. Torreblanca-Mairena del Alcor km 3, 41007|=|1|1|74|0|1|955616666|1990
+Sevilla II (Morón)|A|Paraje de las Mezquitas, SE-451 km 5,5, 41530 Morón de la Frontera|Sevilla:50:68,6|Morón de la Frontera:12:8,6|1|0|1008|0|1|955855100|2008
+#Aragón|Teruel
+Teruel|C|Avda. de Zaragoza 26, 44001|Teruel (Catedral):5:2,3|Teruel (Renfe):2:1,1|0|0|49|2|1|978606664|1951
+#Aragón|Zaragoza
+Daroca|B|Ctra. Nombrevilla s/n, 50360|Zaragoza:56:82,9|Daroca:7:5,2|1|1|298|2|1|976801036|1984
+Zuera|A|Autovía A-23 km 328, 50800|Zaragoza:32:45,1|Zuera:15:17,9|1|1|1008|0|1|976698400|2001
+#Principado de Asturias|Asturias
+Asturias (Villabona)|A|Finca Tabladillo, 33480 Villabona-Llanera|Oviedo:20:18,1|Villabona:7:4,7|1|0|775|3|1|985105200|1993
+#Islas Baleares|Baleares
+CIS Joaquín Ruiz-Giménez Cortés|C|Son Sastre 2 bajos, 07007 Palma|Palma de Mallorca:13:6,4|Can Pastilla:5:4,6|0|0|150|4|1|971272773|2008
+Mallorca|A|Ctra. de Sóller 1, 07009 Palma|Palma de Mallorca:12:6,6|Aeropuerto:8:10,6|0|0|1008|0|1|971224200|1999
+Ibiza|C|Barrio Can Fita s/n, 07800|Ibiza:6:3,1|Aeropuerto:8:6,7|1|1|52|0|1|971300864|1983
+Menorca|C|Ctra. Mahón a Sant Lluís km 3, 07703 Mahón|Mahón:5:3,0|Aeropuerto:7:6,2|0|0|92|0|1|971356200|2011
+#Canarias|Las Palmas
+Las Palmas I|A|Salto del Negro s/n, Tafira Alta, 35017 Las Palmas de GC|Las Palmas de GC:15:13,7|Tafira Alta:7:4,2|1|1|606|0|1|928353300|1982
+Las Palmas II|A|Ctra. GC-500 km 1,5, El Matorral, 35107 San Bartolomé de Tirajana|Las Palmas de GC:30:41,3|San Bartolomé de Tirajana:43:29,3|1|1|1008|0|1|928128800|2011
+Arrecife|B|Rafael Alberti 182, 35507 Teguise|Arrecife:10:6,7|Teguise:10:9,2|1|1|262|0|1|928810305|2009
+#Canarias|Santa Cruz de Tenerife
+Tenerife II|A|Camino Escaño s/n, El Rosario-La Esperanza, 38290|Santa Cruz de Tenerife:17:15,2|La Esperanza:6:4,1|1|0|771|0|1|922869500|1989
+CIS Mercedes Pinto|C|C/ Ganivet 2, Santa Cruz de Tenerife|Santa Cruz de Tenerife:7:2,3|Aeropuerto:10:10,5|0|0|150|5|1|922237303|2009
+La Palma|C|Ctra. El Galeón 32, 38700 Santa Cruz de La Palma|Santa Cruz de La Palma:3:0,75|Aeropuerto:9:7,8|0|0|NC|0|6|922411460|1960
+#Cantabria|Cantabria
+El Dueso (Santoña)|B|Av. de Berriá s/n, 39740 Santoña|Santander:37:44,6|Santoña:6:2,6|1|0|336|0|1|942660200|1907
+#Castilla-La Mancha|Albacete
+Albacete|C|Ctra. de Ayora km 72, 02006|Albacete:9:6,8|La Felipa:6:8,6|1|1|90|0|1|967214497|1981
+#Castilla-La Mancha|Ciudad Real
+Alcázar de San Juan|C|Avda. de Quero 51, 13600|Ciudad Real:69:96,9|Alcázar de San Juan:3:1,3|0|0|55|0|1|926550000|1975
+Herrera de la Mancha|B|Ctra. de Argamasilla s/n, 13200 Manzanares|Ciudad Real:47:67,5|Manzanares:15:13,3|1|1|260|0|1|926638030|1979
+#Castilla-La Mancha|Cuenca
+Cuenca|C|Ctra. de Tarancón km 78, 16071|Cuenca:5:4,5|Estación AVE:10:9,6|1|1|60|2|1|969224751|1980
+#Castilla-La Mancha|Toledo
+Ocaña I|B|Mártires de Ocaña 4 y 6, 45300|Toledo:39:51,6|Aranjuez:17:16|1|1|336|2|1|925130000|1701
+Ocaña II|B|Mártires de Ocaña 4 y 6, 45300|=|1|1|349|2|1|925130750|1980
+#Castilla y León|Ávila
+Ávila (Brieva)|C|Ctra. de Vicolozano, 05194 Brieva|Ávila:10:7,0|Brieva:1:0,23|1|1|162|2|1|920259022|1989
+#Castilla y León|Burgos
+Burgos|B|Avda. de Costa Rica s/n, 09001|Burgos:11:7,5|Estación Renfe:12:5,8|0|1|209|2|1|947461068|1932
+#Castilla y León|León
+Mansilla de las Mulas|A|Paraje Villahierro, 24210|León:24:27,3|Mansilla de las Mulas:8:6,1|1|0|1008|3|1|987877400|1999
+#Castilla y León|Palencia
+La Moraleja (Dueñas)|A|Ctra. P-120, 34210 Dueñas|Palencia:22:25,2|Dueñas:6:5,1|1|Valladolid|1007|0|1|979716300|1997
+#Castilla y León|Salamanca
+Topas|A|Ctra. N-630 km 313,4, 37799|Salamanca:24:30,1|Zamora:34:41,9|1|0|1008|0|1|923127100|1995
+#Castilla y León|Segovia
+Segovia|B|Ctra. N-110 km 196, Perogordo, 40154|Segovia:12:7,7|Estación AVE:11:9,6|1|0|344|0|1|921414900|2000
+#Castilla y León|Soria
+Soria|B|Ctra. Calzada Romana s/n, 42190|Soria:15:5,5|Estación Renfe:15:6,5|1|0|684|0|1|975254800|2021
+#Castilla y León|Valladolid
+Valladolid (Villanubla)|B|Ctra. Adanero-Gijón km 94, 47620 Villanubla|Valladolid:18:17,0|Villanubla:9:7,5|1|1|321|0|1|983560287|1985
+#Ceuta|Ceuta
+Ceuta|B|Ctra. El Serrallo s/n, 51003|Ceuta:13:5,4|Puerto (barco):15:6,9|1|0|648|2|1|956754760|2017
+#Extremadura|Badajoz
+Badajoz|B|Ctra. Olivenza km 7,3|Badajoz:15:7,3|Aeropuerto:23:18,8|1|1|497|0|1|924289100|1983
+#Extremadura|Cáceres
+Cáceres|B|C/ Arroyo de Valhondo 1, 10004|Cáceres:14:6,7|Estación Renfe:14:7,0|0|1|301|0|1|927181145|1981
+#Galicia|A Coruña
+Teixeiro (Curtis)|A|Ctra. de Paradela s/n, 15310|A Coruña:38:54,5|Teixeiro:6:6,8|1|Lugo|1008|3|1|981779500|1998
+CIS Carmela Arias y Díaz de Rábago|C|Paseo Marítimo Alcalde Francisco Vázquez s/n, 15002|A Coruña (centro):8:3,4|Estación Renfe:11:4,7|0|Lugo|150|4|1|981214821|2009
+#Galicia|Lugo
+Lugo - Bonxe|C|Veiga s/n, Bonxe, 27153 Otero de Rey|Lugo:22:16,6|Otero de Rey:5:3,5|1|1|283|0|1|982393218|1981
+Lugo - Monterroso|C|Ctra. Vegadeo-Pontevedra s/n, 27568|Lugo:35:34,6|Monterroso:7:5,9|1|1|328|2|1|982377043|1982
+#Galicia|Ourense
+Ourense (Pereiro de Aguiar)|C|Cartería de la Derrasa s/n, 32071|Ourense:22:14|Pereiro de Aguiar:15:9,4|1|1|243|0|1|988405590|1987
+#Galicia|Pontevedra
+A Lama|A|Monte Racelo s/n, 36830|Pontevedra:37:25|A Lama:6:2,6|1|Ourense|976|3|1|986758000|1998
+#La Rioja|La Rioja
+Logroño|C|Camino Calleja Vieja s/n, 26006|Logroño (centro):10:5,4|Estación Renfe:10:6,1|1|1|283|0|1|941212144|1985
+#Comunidad de Madrid|Madrid
+Madrid I - Mujeres|B|Alcalá de Henares|||-|-|385|0|1|918804011|1978
+Madrid II|A|Alcalá de Henares-Meco|||-|-|522|0|1|918887710|1983
+CIS Melchor Rodríguez García|C|Ctra. Alcalá-Meco km 5, 28805 Alcalá de Henares|Madrid:39:46,9|Alcalá de Henares:14:7,3|1|Alcalá de Henares|200|4|6|918773370|2009
+Madrid III (Valdemoro)|A|Ctra. Pinto-San Martín de la Vega 5, Valdemoro|Madrid:31:28,7|Valdemoro:14:13,1|1|0|585|0|1|918948000|1992
+Madrid IV (Navalcarnero)|A|Ctra. N-V km 27,7, 28600 Navalcarnero|Madrid:29:29,4|Navalcarnero:8:6,2|1|0|750|0|1|918116000|1992
+CIS Josefina Aldecoa|C|Ctra. N-V km 27,7, 28600 Navalcarnero|=|1|0|402|4|6|918187900|2011
+Madrid V (Soto del Real)|A|Ctra. Comarcal 611 km 37,6, 28770 Soto del Real|Madrid:36:44,1|Soto del Real:7:5,8|1|0|1008|0|1|918447700|1995
+Madrid VI (Aranjuez)|A|Ctra. N-400 km 28, 28300 Aranjuez|Madrid:48:64,9|Aranjuez:14:14,7|1|Ocaña|936|0|1|918099000|1998
+Madrid VII (Estremera)|A|Ctra. M-241 km 5,750, 28595 Estremera|Madrid:54:74,7|Estremera:9:9,1|1|Ocaña|1008|0|1|918750000|2008
+CIS Victoria Kent|C|C/ Juan de Vera 10, 28045|Madrid (centro):8:3,3|Estación Atocha:5:2,2|0|0|402|4|6|915396838|1993
+#Melilla|Melilla
+Melilla|C|Río Bidasoa s/n, 52002|Melilla:5:1,6|Aeropuerto:13:5,9|0|0|138|2|1|952699500|1993
+#Región de Murcia|Murcia
+Murcia I|B|Ctra. El Palmar-Mazarrón km 3, 30120|Murcia (centro):13:12,2|Cartagena:33:44|1|1|299|3|1|968889820|1980
+Murcia II|A|Paraje Los Charcos, 30191 Campos del Río|Murcia:21:28,7|Campos del Río:10:8,5|1|1|1008|0|1|968657801|2011
+CIS Guillermo Miranda|C|Ctra. Mazarrón km 3, 30120|Murcia (centro):13:12,2|Cartagena:33:44|1|1|150|4|1|968886627|2010
+#Navarra|Navarra
+Pamplona I|A|C/ Colina de Santa Lucía s/n, 31012|Pamplona (centro):11:5,5|Estación Renfe:9:3,6|0|Logroño|504|2|1|948786700|2012
+#Comunidad Valenciana|Alicante
+Alicante Cumplimiento (Fontcalent)|A|Polígono de la Vallonga s/n, 03113|Alicante:12:7,8|Aeropuerto:7:9,5|1|1|453|0|1|965287355|1983
+Hospital Psiquiátrico Penitenciario (Alicante)|B|Ctra. Madrid-Alicante s/n, 03113|=|1|1|324|0|1|965102222|1983
+Alicante II (Villena)|A|Ctra. N-330 km 66|Alicante:48:69,5|Villena:12:14,5|1|1|723|0|1|965823400|2002
+#Comunidad Valenciana|Castellón
+Castellón I|B|Ctra. de Alcora km 10, 12006|Castellón de la Plana:10:4,9|Estación Renfe:8:4,6|1|1|446|0|1|964242000|1983
+Castellón II (Albocàsser)|A|Ctra. CV-129 km 15, Els Mascarells, 12140 Albocàsser|Castellón de la Plana:47:57,0|Albocàsser:6:4,1|1|1|1008|0|1|964158500|2008
+#Comunidad Valenciana|Valencia
+Valencia (Picassent)|A|Ctra. N-340 km 225, 46220 Picassent|Valencia:23:21,7|Picassent:12:7,1|1|Castellón|1329|0|1|961975000|1990
+CIS Torre Espioca|C|Ctra. N-340 km 225, 46220 Picassent|=|1|Castellón|101|4|1|961975115|2007`;
+const PH=`Andalucía=Almería 950259084,Cádiz 956200820,Córdoba 957761058,Granada 958294249,Huelva 959260645,Jaén 953295828,Málaga 952070113,Sevilla 954069000
+Aragón=Teruel 978601190,Zaragoza 976220840
+Canarias=Las Palmas 928364151,Santa Cruz de Tenerife 922244715
+Cantabria=Cantabria 942313922
+Castilla y León=Ávila 920352190,Burgos 947273876,León 987228016,Palencia 979710658,Salamanca 923605021,Segovia 921461010,Soria 975213646,Valladolid 983379877
+Castilla-La Mancha=Albacete 967210394,Ciudad Real 926200440,Cuenca 969240579,Toledo 925226512
+Ceuta=Ceuta 956513998
+Melilla=Melilla 952696144
+Comunidad de Madrid=Madrid 915273575
+Región de Murcia=Murcia 968204675
+Comunidad Valenciana=Alicante 965268240,Castellón 964341990,Valencia 963153025
+Extremadura=Badajoz 924221488,Cáceres 927626609
+Galicia=A Coruña 981296732,Lugo 982250169,Ourense 988241111,Pontevedra 986896900
+Islas Baleares=Islas Baleares 971290053
+La Rioja=La Rioja 941203714
+Navarra=Navarra 948172781
+Principado de Asturias=Asturias 985252300`;
+const cols=[["n","Centro"],["c","Cat."],["ccaa","Comunidad"],["prov","Provincia"],["d","Dirección"],["cap","A la capital"],["cer","Población cercana"],["t","Transp."],["pb","Pabellones"],["ce","Celdas"],["v1","V1 (SIV)"],["v2","V2 (SIV 2)"],["tel","Teléfono"],["y","Año"]];
+const KEY="csif-pp-centros-v1",$=s=>document.querySelector(s);
+const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let rows=[],edit=false,sk=null,sd=1;
+try{const s=localStorage.getItem(KEY);if(s)rows=JSON.parse(s)}catch(e){}
+function parse(){rows=[];let g=[],p={};RAW.trim().split("\n").forEach(l=>{if(l[0]=="#"){g=l.slice(1).split("|");return}
+let f=l.split("|");if(f[3]=="="){f.splice(3,1,p.cap,p.cer)}
+const[n,c,d,cap,cer,t,pb,ce,v1,v2,tel,y]=f;p={cap,cer};rows.push({n,c,ccaa:g[0],prov:g[1],d,cap,cer,t,pb,ce,v1:S[v1],v2:S[v2],tel,y})})}
+if(!rows.length)parse();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function cell(k,v){v=v??"";
+if(k=="c")return`<b class="cat c${esc(v)}">${esc(v)}</b>`;
+if(k=="cap"||k=="cer"){if(!v)return'<span class="mu">—</span>';const p=v.split(":");return`${esc(p[0])}<br><span class="mu">${esc(p[1])} min · ${esc(p[2])} km</span>`}
+if(k=="t")return v=="1"?"🚌":v=="-"?"?":'<span class="no">✗</span>';
+if(k=="pb")return v=="1"?"🏠":v=="0"?'<span class="no">✗</span>':v=="-"?"?":"🚗 "+esc(v);
+if(k=="v1"||k=="v2"){if(!v)return'<span class="mu">—</span>';const p=v.split("/");return`<b class="t">${esc(p[0])}</b><span class="s">${esc(p[1]||"")}</span>`}
+return esc(v)}
+function render(){const q=norm($("#q").value),fc=$("#fc").value,fa=$("#fa").value,ft=$("#ft").value,fp=$("#fp").value;
+let f=rows.filter(r=>(!q||norm(Object.values(r).join(" ")).includes(q))&&(!fc||r.c==fc)&&(!fa||r.ccaa==fa)&&(!ft||r.t==ft)&&
+(!fp||(fp=="car"?!["0","1","-",""].includes(r.pb):r.pb==fp)));
+if(sk)f.sort((a,b)=>sd*String(a[sk]??"").localeCompare(String(b[sk]??""),"es",{numeric:true}));
+$("#tb").innerHTML=f.map(r=>{const i=rows.indexOf(r);return"<tr>"+cols.map(([k])=>`<td class="${k}" data-i="${i}" data-k="${k}"${edit?" contenteditable":""}>${edit?esc(r[k]):cell(k,r[k])}</td>`).join("")+"</tr>"}).join("");
+$("#cnt").textContent=f.length+" de "+rows.length+" centros"}
+function opts(){const a=[...new Set(rows.map(r=>r.ccaa))].filter(Boolean).sort((x,y)=>x.localeCompare(y,"es"));
+$("#fa").innerHTML='<option value="">Comunidad</option>'+a.map(x=>`<option>${esc(x)}</option>`).join("")}
+$("#hd").innerHTML=cols.map(([k,l])=>`<th data-k="${k}">${l}</th>`).join("");
+$("#hd").onclick=e=>{const k=e.target.dataset.k;if(!k)return;sd=sk==k?-sd:1;sk=k;render()};
+$("#tb").addEventListener("focusout",e=>{const t=e.target;if(!edit||!t.dataset.k)return;const v=t.innerText.trim();if(rows[t.dataset.i][t.dataset.k]!==v){rows[t.dataset.i][t.dataset.k]=v;save()}});
+["#q","#fc","#fa","#ft","#fp"].forEach(s=>$(s).oninput=()=>{render();phones()});
+$("#be").onclick=()=>{edit=!edit;$("#be").classList.toggle("on",edit);$("#be").textContent=edit?"✔ Terminar edición":"✏️ Modo edición";render()};
+$("#ba").onclick=()=>{rows.unshift({n:"Nuevo centro",c:"A",ccaa:"",prov:"",d:"",cap:"",cer:"",t:"0",pb:"0",ce:"",v1:"",v2:"",tel:"",y:""});save();sk=null;if(!edit)$("#be").click();else render()};
+$("#br").onclick=()=>{if($("#br").dataset.s!="1"){$("#br").dataset.s="1";$("#br").textContent="¿Seguro? Pulsa de nuevo";return}
+try{localStorage.removeItem(KEY)}catch(e){}parse();opts();$("#br").dataset.s="";$("#br").textContent="Restaurar datos";render()};
+$("#bc").onclick=()=>{const L=["Centro","Categoría","Comunidad","Provincia","Dirección","A la capital (lugar:min:km)","Población cercana (lugar:min:km)","Transporte","Pabellones","Celdas","V1","V2","Teléfono","Año"];
+const t=[L,...rows.map(r=>cols.map(([k])=>r[k]??""))].map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");
+const a=$("#csv");a.value=t;a.style.display="block";a.select();try{navigator.clipboard.writeText(t)}catch(e){}};
+function phones(){const q=norm($("#q").value),a=$("#fa").value;let h="";
+PH.split("\n").forEach(l=>{const[c,ps]=l.split("=");ps.split(",").forEach(p=>{const i=p.lastIndexOf(" "),n=p.slice(0,i),t=p.slice(i+1);
+if((!a||a==c)&&(!q||norm(c+n+t).includes(q)))h+=`<tr><td>${esc(c)}</td><td>${esc(n)}</td><td><a href="tel:${t}">${t}</a></td></tr>`})});$("#tp").innerHTML=h}
+function tab(n){["1","2"].forEach(i=>{$("#s"+i).classList.toggle("on",i==n);$("#b"+i).classList.toggle("on",i==n)})}
+$("#b1").onclick=()=>tab(1);$("#b2").onclick=()=>tab(2);
+opts();render();phones();
+</script></body></html>
