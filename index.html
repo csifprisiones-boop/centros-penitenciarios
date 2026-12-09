@@ -47,10 +47,9 @@ td.n:not([contenteditable]){color:var(--ac);cursor:pointer;text-decoration:under
 <select id="fp"><option value="">Pabellones</option><option value="1">Con pabellones</option><option value="car">Requiere desplazamiento</option><option value="0">Sin pabellones</option></select>
 </div>
 <section id="s1" class="tab on">
-<div class="bar"><button id="be">✏️ Modo edición</button><button id="ba">＋ Añadir centro</button><button id="bc">Copiar CSV</button><button id="br">Restaurar datos</button>
-<span class="mu">🚌 transporte · 🏠 pabellón · 🚗 pabellón en otra localidad · V1/V2: M mañana, T tarde, N noche, L libre (interpretación)</span></div>
+<div class="bar"><button id="br">Restaurar datos</button>
+<span class="mu">🚌 transporte · 🏠 pabellón · 🚗 pabellón en otra localidad · V1/V2: M mañana, T tarde, N noche, L libre</span></div>
 <div class="w"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
-<textarea id="csv" readonly></textarea>
 </section>
 <div id="ov"></div>
 <section id="s2" class="tab"><div class="w ph"><table style="min-width:0"><thead><tr><th>Comunidad</th><th>Provincia</th><th>Teléfono CSIF</th></tr></thead><tbody id="tp"></tbody></table></div></section>
@@ -206,6 +205,7 @@ function parse(){rows=[];let g=[],p={};RAW.trim().split("\n").forEach(l=>{if(l[0
 let f=l.split("|");if(f[3]=="="){f.splice(3,1,p.cap,p.cer)}
 const[n,c,d,cap,cer,t,pb,ce,v1,v2,tel,y]=f;p={cap,cer};rows.push({n,c,ccaa:g[0],prov:g[1],d,cap,cer,t,pb,ce,v1:S[v1],v2:S[v2],tel,y})})}
 const MAP={"Principado de Asturias":"Asturias","Islas Baleares":"Baleares","Comunidad Valenciana":"C. Valenciana","Comunidad de Madrid":"Madrid","Región de Murcia":"Murcia"};
+rows=rows.filter(r=>r.n!="Nuevo centro");
 const FIX={"Albolote":{tel:["956549211","958537200"]},"Ocaña I":{y:["1701","1883"]}};
 rows.forEach(r=>{r.ccaa=MAP[r.ccaa]||r.ccaa;const f=FIX[r.n];if(f)for(const k in f)if(r[k]==f[k][0])r[k]=f[k][1];
 if(/^Madrid I(I| - Mujeres)$/.test(r.n)&&!r.cap)Object.assign(r,{d:"Ctra. Alcalá-Meco km 5, 28805 Alcalá de Henares",cap:"Madrid:39:46,9",cer:"Alcalá de Henares:14:7,3",t:"1",pb:"Alcalá de Henares"})});
@@ -231,13 +231,8 @@ $("#hd").innerHTML=cols.map(([k,l])=>`<th data-k="${k}">${l}</th>`).join("");
 $("#hd").onclick=e=>{const k=e.target.dataset.k;if(!k)return;sd=sk==k?-sd:1;sk=k;render()};
 $("#tb").addEventListener("focusout",e=>{const t=e.target;if(!edit||!t.dataset.k)return;const v=t.innerText.trim();if(rows[t.dataset.i][t.dataset.k]!==v){rows[t.dataset.i][t.dataset.k]=v;save()}});
 ["#q","#fc","#fa","#ft","#fp"].forEach(s=>$(s).oninput=()=>{render();phones()});
-$("#be").onclick=()=>{edit=!edit;$("#be").classList.toggle("on",edit);$("#be").textContent=edit?"✔ Terminar edición":"✏️ Modo edición";render()};
-$("#ba").onclick=()=>{rows.unshift({n:"Nuevo centro",c:"A",ccaa:"",prov:"",d:"",cap:"",cer:"",t:"0",pb:"0",ce:"",v1:"",v2:"",tel:"",y:""});save();sk=null;if(!edit)$("#be").click();else render()};
 $("#br").onclick=()=>{if($("#br").dataset.s!="1"){$("#br").dataset.s="1";$("#br").textContent="¿Seguro? Pulsa de nuevo";return}
 try{localStorage.removeItem(KEY)}catch(e){}parse();opts();$("#br").dataset.s="";$("#br").textContent="Restaurar datos";render()};
-$("#bc").onclick=()=>{const L=["Centro","Categoría","Comunidad","Provincia","Dirección","A la capital (lugar:min:km)","Población cercana (lugar:min:km)","Transporte","Pabellones","Celdas","V1","V2","Teléfono","Año"];
-const t=[L,...rows.map(r=>cols.map(([k])=>r[k]??""))].map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");
-const a=$("#csv");a.value=t;a.style.display="block";a.select();try{navigator.clipboard.writeText(t)}catch(e){}};
 function phones(){const q=norm($("#q").value),a=$("#fa").value;let h="";
 PH.split("\n").forEach(l=>{const[c,ps]=l.split("=");ps.split(",").forEach(p=>{const i=p.lastIndexOf(" "),n=p.slice(0,i),t=p.slice(i+1);
 if((!a||a==c)&&(!q||norm(c+n+t).includes(q)))h+=`<tr><td>${esc(c)}</td><td>${esc(n)}</td><td><a href="tel:${t}">${t}</a></td></tr>`})});$("#tp").innerHTML=h}
