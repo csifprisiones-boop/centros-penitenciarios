@@ -27,6 +27,14 @@ td[contenteditable]{outline:1px dashed var(--bd);background:var(--bg)}
 #csv{display:none;width:100%;height:140px;margin-top:8px}
 .tab{display:none}.tab.on{display:block}
 .ph{min-width:0;max-width:640px}
+td.n:not([contenteditable]){color:var(--ac);cursor:pointer;text-decoration:underline}
+#ov{display:none;position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;box-sizing:border-box;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px))}
+#ov.on{display:block}#ov .in{max-width:900px;margin:0 auto}
+.ovh{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+#ov h2{font-size:26px;margin:6px 0 14px;color:var(--ac)}#ov h2 .cat{font-size:16px;width:28px;vertical-align:middle}
+.mapb{background:var(--ac);color:#fff;text-decoration:none;padding:7px 12px;border-radius:7px;font-weight:600}
+.kv{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:16px}
+.kv>span{color:var(--mu)}.kv a{color:var(--ac)}.kv .s{font-size:13px}
 </style></head><body>
 <h1>Guía de Centros Penitenciarios</h1>
 <div class="sub">Fuente: CSIF Prisiones Informa (actualizado enero 2026) · <span id="cnt"></span></div>
@@ -44,6 +52,7 @@ td[contenteditable]{outline:1px dashed var(--bd);background:var(--bg)}
 <div class="w"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
 <textarea id="csv" readonly></textarea>
 </section>
+<div id="ov"></div>
 <section id="s2" class="tab"><div class="w ph"><table style="min-width:0"><thead><tr><th>Comunidad</th><th>Provincia</th><th>Teléfono CSIF</th></tr></thead><tbody id="tp"></tbody></table></div></section>
 <script>
 const S=["MT-MT-N/L-L-L-L-L","MT-MT/L-L-L-L","T-MT-MN/L-L-L-L-L","MT-L-MT-N/L-L-L-L","MT-N/L-L-L","T-MN/L-L-L",""];
@@ -59,7 +68,7 @@ CIS Manuel Montesinos Molina|C|Ctra. del Cobre km 4,5, 11207|=|1|1|150|4|1|95663
 #Andalucía|Córdoba
 Córdoba|A|Autovía Madrid-Cádiz km 391, 14014|Córdoba:19:14,2|Alcolea:17:8,5|1|0|1008|0|1|957225071|2000
 #Andalucía|Granada
-Albolote|A|Ctra. Comarcal 220 km 6, 18220 Albolote|Granada:30:26,8|Albolote:20:17,2|1|0|1008|0|1|956549211|1997
+Albolote|A|Ctra. Comarcal 220 km 6, 18220 Albolote|Granada:30:26,8|Albolote:20:17,2|1|0|1008|0|1|958537200|1997
 CIS Matilde Cantos Fernández|C|Ribera del Beiro, 18012|Granada (Catedral):11:2,5|Granada (Renfe):6:1,4|0|0|150|5|1|958173100|2009
 #Andalucía|Huelva
 Huelva|A|Ctra. de la Ribera s/n, 21007|Huelva:16:13,4|San Juan del Puerto:11:10,9|1|0|1008|0|1|959211600|1996
@@ -80,9 +89,9 @@ Teruel|C|Avda. de Zaragoza 26, 44001|Teruel (Catedral):5:2,3|Teruel (Renfe):2:1,
 #Aragón|Zaragoza
 Daroca|B|Ctra. Nombrevilla s/n, 50360|Zaragoza:56:82,9|Daroca:7:5,2|1|1|298|2|1|976801036|1984
 Zuera|A|Autovía A-23 km 328, 50800|Zaragoza:32:45,1|Zuera:15:17,9|1|1|1008|0|1|976698400|2001
-#Principado de Asturias|Asturias
+#Asturias|Asturias
 Asturias (Villabona)|A|Finca Tabladillo, 33480 Villabona-Llanera|Oviedo:20:18,1|Villabona:7:4,7|1|0|775|3|1|985105200|1993
-#Islas Baleares|Baleares
+#Baleares|Baleares
 CIS Joaquín Ruiz-Giménez Cortés|C|Son Sastre 2 bajos, 07007 Palma|Palma de Mallorca:13:6,4|Can Pastilla:5:4,6|0|0|150|4|1|971272773|2008
 Mallorca|A|Ctra. de Sóller 1, 07009 Palma|Palma de Mallorca:12:6,6|Aeropuerto:8:10,6|0|0|1008|0|1|971224200|1999
 Ibiza|C|Barrio Can Fita s/n, 07800|Ibiza:6:3,1|Aeropuerto:8:6,7|1|1|52|0|1|971300864|1983
@@ -105,7 +114,7 @@ Herrera de la Mancha|B|Ctra. de Argamasilla s/n, 13200 Manzanares|Ciudad Real:47
 #Castilla-La Mancha|Cuenca
 Cuenca|C|Ctra. de Tarancón km 78, 16071|Cuenca:5:4,5|Estación AVE:10:9,6|1|1|60|2|1|969224751|1980
 #Castilla-La Mancha|Toledo
-Ocaña I|B|Mártires de Ocaña 4 y 6, 45300|Toledo:39:51,6|Aranjuez:17:16|1|1|336|2|1|925130000|1701
+Ocaña I|B|Mártires de Ocaña 4 y 6, 45300|Toledo:39:51,6|Aranjuez:17:16|1|1|336|2|1|925130000|1883
 Ocaña II|B|Mártires de Ocaña 4 y 6, 45300|=|1|1|349|2|1|925130750|1980
 #Castilla y León|Ávila
 Ávila (Brieva)|C|Ctra. de Vicolozano, 05194 Brieva|Ávila:10:7,0|Brieva:1:0,23|1|1|162|2|1|920259022|1989
@@ -141,9 +150,9 @@ Ourense (Pereiro de Aguiar)|C|Cartería de la Derrasa s/n, 32071|Ourense:22:14|P
 A Lama|A|Monte Racelo s/n, 36830|Pontevedra:37:25|A Lama:6:2,6|1|Ourense|976|3|1|986758000|1998
 #La Rioja|La Rioja
 Logroño|C|Camino Calleja Vieja s/n, 26006|Logroño (centro):10:5,4|Estación Renfe:10:6,1|1|1|283|0|1|941212144|1985
-#Comunidad de Madrid|Madrid
-Madrid I - Mujeres|B|Alcalá de Henares|||-|-|385|0|1|918804011|1978
-Madrid II|A|Alcalá de Henares-Meco|||-|-|522|0|1|918887710|1983
+#Madrid|Madrid
+Madrid I - Mujeres|B|Ctra. Alcalá-Meco km 5, 28805 Alcalá de Henares|Madrid:39:46,9|Alcalá de Henares:14:7,3|1|Alcalá de Henares|385|0|1|918804011|1978
+Madrid II|A|Ctra. Alcalá-Meco km 5, 28805 Alcalá de Henares|Madrid:39:46,9|Alcalá de Henares:14:7,3|1|Alcalá de Henares|522|0|1|918887710|1983
 CIS Melchor Rodríguez García|C|Ctra. Alcalá-Meco km 5, 28805 Alcalá de Henares|Madrid:39:46,9|Alcalá de Henares:14:7,3|1|Alcalá de Henares|200|4|6|918773370|2009
 Madrid III (Valdemoro)|A|Ctra. Pinto-San Martín de la Vega 5, Valdemoro|Madrid:31:28,7|Valdemoro:14:13,1|1|0|585|0|1|918948000|1992
 Madrid IV (Navalcarnero)|A|Ctra. N-V km 27,7, 28600 Navalcarnero|Madrid:29:29,4|Navalcarnero:8:6,2|1|0|750|0|1|918116000|1992
@@ -154,20 +163,20 @@ Madrid VII (Estremera)|A|Ctra. M-241 km 5,750, 28595 Estremera|Madrid:54:74,7|Es
 CIS Victoria Kent|C|C/ Juan de Vera 10, 28045|Madrid (centro):8:3,3|Estación Atocha:5:2,2|0|0|402|4|6|915396838|1993
 #Melilla|Melilla
 Melilla|C|Río Bidasoa s/n, 52002|Melilla:5:1,6|Aeropuerto:13:5,9|0|0|138|2|1|952699500|1993
-#Región de Murcia|Murcia
+#Murcia|Murcia
 Murcia I|B|Ctra. El Palmar-Mazarrón km 3, 30120|Murcia (centro):13:12,2|Cartagena:33:44|1|1|299|3|1|968889820|1980
 Murcia II|A|Paraje Los Charcos, 30191 Campos del Río|Murcia:21:28,7|Campos del Río:10:8,5|1|1|1008|0|1|968657801|2011
 CIS Guillermo Miranda|C|Ctra. Mazarrón km 3, 30120|Murcia (centro):13:12,2|Cartagena:33:44|1|1|150|4|1|968886627|2010
 #Navarra|Navarra
 Pamplona I|A|C/ Colina de Santa Lucía s/n, 31012|Pamplona (centro):11:5,5|Estación Renfe:9:3,6|0|Logroño|504|2|1|948786700|2012
-#Comunidad Valenciana|Alicante
+#C. Valenciana|Alicante
 Alicante Cumplimiento (Fontcalent)|A|Polígono de la Vallonga s/n, 03113|Alicante:12:7,8|Aeropuerto:7:9,5|1|1|453|0|1|965287355|1983
 Hospital Psiquiátrico Penitenciario (Alicante)|B|Ctra. Madrid-Alicante s/n, 03113|=|1|1|324|0|1|965102222|1983
 Alicante II (Villena)|A|Ctra. N-330 km 66|Alicante:48:69,5|Villena:12:14,5|1|1|723|0|1|965823400|2002
-#Comunidad Valenciana|Castellón
+#C. Valenciana|Castellón
 Castellón I|B|Ctra. de Alcora km 10, 12006|Castellón de la Plana:10:4,9|Estación Renfe:8:4,6|1|1|446|0|1|964242000|1983
 Castellón II (Albocàsser)|A|Ctra. CV-129 km 15, Els Mascarells, 12140 Albocàsser|Castellón de la Plana:47:57,0|Albocàsser:6:4,1|1|1|1008|0|1|964158500|2008
-#Comunidad Valenciana|Valencia
+#C. Valenciana|Valencia
 Valencia (Picassent)|A|Ctra. N-340 km 225, 46220 Picassent|Valencia:23:21,7|Picassent:12:7,1|1|Castellón|1329|0|1|961975000|1990
 CIS Torre Espioca|C|Ctra. N-340 km 225, 46220 Picassent|=|1|Castellón|101|4|1|961975115|2007`;
 const PH=`Andalucía=Almería 950259084,Cádiz 956200820,Córdoba 957761058,Granada 958294249,Huelva 959260645,Jaén 953295828,Málaga 952070113,Sevilla 954069000
@@ -178,15 +187,15 @@ Castilla y León=Ávila 920352190,Burgos 947273876,León 987228016,Palencia 9797
 Castilla-La Mancha=Albacete 967210394,Ciudad Real 926200440,Cuenca 969240579,Toledo 925226512
 Ceuta=Ceuta 956513998
 Melilla=Melilla 952696144
-Comunidad de Madrid=Madrid 915273575
-Región de Murcia=Murcia 968204675
-Comunidad Valenciana=Alicante 965268240,Castellón 964341990,Valencia 963153025
+Madrid=Madrid 915273575
+Murcia=Murcia 968204675
+C. Valenciana=Alicante 965268240,Castellón 964341990,Valencia 963153025
 Extremadura=Badajoz 924221488,Cáceres 927626609
 Galicia=A Coruña 981296732,Lugo 982250169,Ourense 988241111,Pontevedra 986896900
-Islas Baleares=Islas Baleares 971290053
+Baleares=Islas Baleares 971290053
 La Rioja=La Rioja 941203714
 Navarra=Navarra 948172781
-Principado de Asturias=Asturias 985252300`;
+Asturias=Asturias 985252300`;
 const cols=[["n","Centro"],["c","Cat."],["ccaa","Comunidad"],["prov","Provincia"],["d","Dirección"],["cap","A la capital"],["cer","Población cercana"],["t","Transp."],["pb","Pabellones"],["ce","Celdas"],["v1","V1 (SIV)"],["v2","V2 (SIV 2)"],["tel","Teléfono"],["y","Año"]];
 const KEY="csif-pp-centros-v1",$=s=>document.querySelector(s);
 const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -196,6 +205,11 @@ try{const s=localStorage.getItem(KEY);if(s)rows=JSON.parse(s)}catch(e){}
 function parse(){rows=[];let g=[],p={};RAW.trim().split("\n").forEach(l=>{if(l[0]=="#"){g=l.slice(1).split("|");return}
 let f=l.split("|");if(f[3]=="="){f.splice(3,1,p.cap,p.cer)}
 const[n,c,d,cap,cer,t,pb,ce,v1,v2,tel,y]=f;p={cap,cer};rows.push({n,c,ccaa:g[0],prov:g[1],d,cap,cer,t,pb,ce,v1:S[v1],v2:S[v2],tel,y})})}
+const MAP={"Principado de Asturias":"Asturias","Islas Baleares":"Baleares","Comunidad Valenciana":"C. Valenciana","Comunidad de Madrid":"Madrid","Región de Murcia":"Murcia"};
+const FIX={"Albolote":{tel:["956549211","958537200"]},"Ocaña I":{y:["1701","1883"]}};
+rows.forEach(r=>{r.ccaa=MAP[r.ccaa]||r.ccaa;const f=FIX[r.n];if(f)for(const k in f)if(r[k]==f[k][0])r[k]=f[k][1];
+if(/^Madrid I(I| - Mujeres)$/.test(r.n)&&!r.cap)Object.assign(r,{d:"Ctra. Alcalá-Meco km 5, 28805 Alcalá de Henares",cap:"Madrid:39:46,9",cer:"Alcalá de Henares:14:7,3",t:"1",pb:"Alcalá de Henares"})});
+const ORD=["Andalucía","Aragón","Asturias","Baleares","Canarias","Cantabria","Castilla-La Mancha","Castilla y León","C. Valenciana","Extremadura","Galicia","Madrid","Murcia","Navarra","La Rioja","Ceuta","Melilla"];
 if(!rows.length)parse();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
 function cell(k,v){v=v??"";
@@ -211,7 +225,7 @@ let f=rows.filter(r=>(!q||norm(Object.values(r).join(" ")).includes(q))&&(!fc||r
 if(sk)f.sort((a,b)=>sd*String(a[sk]??"").localeCompare(String(b[sk]??""),"es",{numeric:true}));
 $("#tb").innerHTML=f.map(r=>{const i=rows.indexOf(r);return"<tr>"+cols.map(([k])=>`<td class="${k}" data-i="${i}" data-k="${k}"${edit?" contenteditable":""}>${edit?esc(r[k]):cell(k,r[k])}</td>`).join("")+"</tr>"}).join("");
 $("#cnt").textContent=f.length+" de "+rows.length+" centros"}
-function opts(){const a=[...new Set(rows.map(r=>r.ccaa))].filter(Boolean).sort((x,y)=>x.localeCompare(y,"es"));
+function opts(){const a=[...new Set(rows.map(r=>r.ccaa))].filter(Boolean).sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y)||x.localeCompare(y,"es"));
 $("#fa").innerHTML='<option value="">Comunidad</option>'+a.map(x=>`<option>${esc(x)}</option>`).join("")}
 $("#hd").innerHTML=cols.map(([k,l])=>`<th data-k="${k}">${l}</th>`).join("");
 $("#hd").onclick=e=>{const k=e.target.dataset.k;if(!k)return;sd=sk==k?-sd:1;sk=k;render()};
@@ -229,5 +243,22 @@ PH.split("\n").forEach(l=>{const[c,ps]=l.split("=");ps.split(",").forEach(p=>{co
 if((!a||a==c)&&(!q||norm(c+n+t).includes(q)))h+=`<tr><td>${esc(c)}</td><td>${esc(n)}</td><td><a href="tel:${t}">${t}</a></td></tr>`})});$("#tp").innerHTML=h}
 function tab(n){["1","2"].forEach(i=>{$("#s"+i).classList.toggle("on",i==n);$("#b"+i).classList.toggle("on",i==n)})}
 $("#b1").onclick=()=>tab(1);$("#b2").onclick=()=>tab(2);
+function closeD(){$("#ov").classList.remove("on")}
+function detail(i){const r=rows[i],row=(l,v)=>`<div class="kv"><span>${l}</span><div>${v}</div></div>`;
+const loc=v=>{if(!v)return"—";const p=v.split(":");return`${esc(p[0])} · ${esc(p[1])} min · ${esc(p[2])} km`};
+const sch=v=>{if(!v)return"—";const p=v.split("/");return`<b class="t">${esc(p[0])}</b><span class="s">${esc(p[1]||"")}</span>`};
+const tr=r.t=="1"?"🚌 Sí":r.t=="0"?"✗ No":"Sin datos";
+const pb=r.pb=="1"?"🏠 Sí":r.pb=="0"?"✗ No":(r.pb=="-"||!r.pb)?"Sin datos":"🚗 Requiere desplazamiento a "+esc(r.pb);
+const q=encodeURIComponent((/^CIS|^Hospital/.test(r.n)?"":"Centro Penitenciario ")+r.n+", "+r.d+", "+r.prov+", España");
+const tel=r.tel?`<a href="tel:${esc(r.tel)}">${esc(r.tel)}</a>`:"—";
+$("#ov").innerHTML=`<div class="in"><div class="ovh"><button id="ovx">← Volver al listado</button><a class="mapb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">📍 Ver ubicación en Google Maps</a></div>
+<h2>${esc(r.n)} <b class="cat c${esc(r.c)}">${esc(r.c)}</b></h2>`+
+row("Categoría",esc(r.c))+row("Comunidad",esc(r.ccaa))+row("Provincia",esc(r.prov))+row("Dirección",esc(r.d)||"—")+
+row("Distancia a la capital",loc(r.cap))+row("Población más cercana",loc(r.cer))+row("Transporte de personal",tr)+row("Pabellones para trabajadores",pb)+
+row("Número de celdas",esc(r.ce)||"—")+row("V1 (Servicio Interior de Vigilancia)",sch(r.v1))+row("V2 (Servicio Interior de Vigilancia Dos)",sch(r.v2))+
+row("Teléfono",tel)+row("Año de construcción",esc(r.y)||"—")+"</div>";
+$("#ov").classList.add("on");$("#ov").scrollTop=0;$("#ovx").onclick=closeD}
+$("#tb").addEventListener("click",e=>{const t=e.target.closest("td.n");if(t&&!edit)detail(t.dataset.i)});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")closeD()});
 opts();render();phones();
 </script></body></html>
